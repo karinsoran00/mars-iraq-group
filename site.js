@@ -183,9 +183,16 @@
         const bar = document.getElementById("topbar");
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let lastY = window.scrollY;
+        const menuIsOpen = () => menu && !menu.classList.contains("hidden");
+        const closeMenu = () => {
+            if (!menuIsOpen()) return;
+            menu.classList.add("hidden");
+            menuBtn.setAttribute("aria-expanded", "false");
+        };
         const syncBar = () => {
             const y = window.scrollY;
-            const menuOpen = menu && !menu.classList.contains("hidden");
+            if (menuIsOpen() && Math.abs(y - lastY) > 4) closeMenu();
+            const menuOpen = menuIsOpen();
             bar.classList.toggle("menu-open", menuOpen);
             bar.classList.toggle("nav-solid", y > 12 || menuOpen);
             if (still || y < 48 || menuOpen || y < lastY - 4) bar.classList.remove("nav-away");
@@ -210,9 +217,14 @@
             menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
             syncBar();
         });
+        document.addEventListener("pointerdown", (event) => {
+            if (!menuIsOpen()) return;
+            if (menu.contains(event.target) || menuBtn.contains(event.target)) return;
+            closeMenu();
+            syncBar();
+        });
         menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-            menu.classList.add("hidden");
-            menuBtn.setAttribute("aria-expanded", "false");
+            closeMenu();
             syncBar();
         }));
         syncBar();
