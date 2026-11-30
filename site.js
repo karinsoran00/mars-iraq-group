@@ -184,19 +184,16 @@
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let lastY = window.scrollY;
         const menuIsOpen = () => menu && !menu.classList.contains("hidden");
-        const closeMenu = () => {
-            if (!menuIsOpen()) return;
-            menu.classList.add("hidden");
-            menuBtn.setAttribute("aria-expanded", "false");
-        };
+        let closeMenu = () => {};
         const syncBar = () => {
             const y = window.scrollY;
-            if (menuIsOpen() && Math.abs(y - lastY) > 4) closeMenu();
+            if (menuIsOpen() && Math.abs(y - lastY) > 2) closeMenu();
             const menuOpen = menuIsOpen();
             bar.classList.toggle("menu-open", menuOpen);
             bar.classList.toggle("nav-solid", y > 12 || menuOpen);
-            if (still || y < 48 || menuOpen || y < lastY - 4) bar.classList.remove("nav-away");
-            else if (y > lastY + 4) bar.classList.add("nav-away");
+            if (still || y < 8) bar.classList.remove("nav-away");
+            else if (!menuOpen && y > lastY + 4) bar.classList.add("nav-away");
+            else if (y < lastY - 24) bar.classList.remove("nav-away");
             lastY = y;
         };
         if (!still && "IntersectionObserver" in window) {
@@ -212,34 +209,41 @@
 
         const menu = document.getElementById("menu");
         const menuBtn = document.getElementById("menu-btn");
-        menuBtn.addEventListener("click", () => {
-            const open = menu.classList.toggle("hidden") === false;
+        const shade = document.getElementById("menu-shade");
+        const setMenu = (open) => {
+            menu.classList.toggle("hidden", !open);
+            shade.classList.toggle("hidden", !open);
             menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-            syncBar();
-        });
+            document.documentElement.classList.toggle("menu-lock", open);
+        };
         const hideMenu = () => {
             closeMenu();
             syncBar();
         };
-        const outsideMenu = (target) => !menu.contains(target) && !menuBtn.contains(target);
-        document.addEventListener("pointerdown", (event) => {
-            if (!menuIsOpen() || !outsideMenu(event.target)) return;
-            hideMenu();
-        });
-        document.addEventListener("touchstart", (event) => {
-            if (!menuIsOpen() || !outsideMenu(event.target)) return;
-            hideMenu();
-        }, { passive: true });
-        document.addEventListener("touchmove", () => {
+        closeMenu = () => {
             if (!menuIsOpen()) return;
+            setMenu(false);
+        };
+        menuBtn.addEventListener("click", () => {
+            setMenu(menu.classList.contains("hidden"));
+            syncBar();
+        });
+        shade.addEventListener("click", hideMenu);
+        shade.addEventListener("touchstart", (event) => {
+            event.preventDefault();
             hideMenu();
-        }, { passive: true });
+        }, { passive: false });
+        window.addEventListener("touchmove", () => {
+            if (menuIsOpen()) hideMenu();
+        }, { passive: true, capture: true });
         menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
             closeMenu();
             syncBar();
         }));
         syncBar();
         window.addEventListener("scroll", syncBar, { passive: true });
+        document.addEventListener("scroll", syncBar, { passive: true, capture: true });
+        if (window.visualViewport) window.visualViewport.addEventListener("scroll", syncBar, { passive: true });
 
         const chapters = document.getElementById("chapters");
         const chapterLinks = [...chapters.querySelectorAll("[data-chapter]")];
