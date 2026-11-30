@@ -1,0 +1,13 @@
+{
+  "name": "mars-iraq",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i input.css -o styles.css --minify && node -e \"const fs=require('fs');const p='styles.css';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('u+00??','u+0000-00ff'))\""
+  },
+  "devDependencies": {
+    "@fontsource/archivo": "^5.2.8",
+    "@fontsource/noto-naskh-arabic": "^5.2.8",
+    "@fontsource/outfit": "^5.2.8",
+    "tailwindcss": "^3.4.19"
+  }
+}
