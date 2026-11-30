@@ -217,12 +217,23 @@
             menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
             syncBar();
         });
-        document.addEventListener("pointerdown", (event) => {
-            if (!menuIsOpen()) return;
-            if (menu.contains(event.target) || menuBtn.contains(event.target)) return;
+        const hideMenu = () => {
             closeMenu();
             syncBar();
+        };
+        const outsideMenu = (target) => !menu.contains(target) && !menuBtn.contains(target);
+        document.addEventListener("pointerdown", (event) => {
+            if (!menuIsOpen() || !outsideMenu(event.target)) return;
+            hideMenu();
         });
+        document.addEventListener("touchstart", (event) => {
+            if (!menuIsOpen() || !outsideMenu(event.target)) return;
+            hideMenu();
+        }, { passive: true });
+        document.addEventListener("touchmove", () => {
+            if (!menuIsOpen()) return;
+            hideMenu();
+        }, { passive: true });
         menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
             closeMenu();
             syncBar();
